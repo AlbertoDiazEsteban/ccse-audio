@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#c60b1e">
+<title>Estudiar CCSE con audio</title>
+<meta name="claude:search" content="Herramienta para estudiar en el móvil las 300 preguntas oficiales del examen CCSE de nacionalidad española 2027. Todo se escucha en voz alta, con tres botones grandes: escuchar, practicar y examen. Respuestas por colores y formas, pensada para personas a las que les cuesta leer.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8e6,#1d1410);--card:light-dark(#fff,#2c201a);--ink:light-dark(#1a1208,#fff4e0);--soft:light-dark(#6b5a45,#d6c3a6);--line:light-dark(#ead9b5,#4a382c);--red:#c60b1e;--yel:#ffc400;--ok:#1f9d55;--ko:#d62828;--blue:#2563eb}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.35 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+svg{display:block}.hide{display:none!important}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#start{position:fixed;inset:0;z-index:50;background:var(--red);display:grid;place-items:center}
+#start button{background:var(--yel);color:#1a1208;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:0 12px 0 #b38900;animation:pulse 1.6s infinite}
+#start svg{width:50%}
+</style>
+<div id="start"><button id="go" aria-label="Empezar"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button></div>
+
+<style>
+header{background:var(--red);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;position:sticky;top:0;z-index:5}
+.ib{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.ib svg{width:38px;height:38px}
+.ib.on{background:var(--yel);color:#1a1208}
+main{max-width:640px;margin:0 auto;padding:14px 14px 130px}
+</style>
+<header>
+  <button class="ib" id="bHome" aria-label="Inicio"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3z"/></svg></button>
+  <button class="ib" id="bSpeed" aria-label="Velocidad"></button>
+</header>
+<main>
+
+<style>
+.home{display:grid;gap:16px}
+.big{display:flex;align-items:center;gap:18px;border-radius:28px;padding:16px 20px;color:#fff;font-weight:700;font-size:26px;min-height:132px;box-shadow:0 7px 0 rgba(0,0,0,.25);text-align:left}
+.big svg{width:84px;height:84px;flex:none}
+.big:active{transform:translateY(5px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.meter{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:22px;padding:14px 16px;border:3px solid var(--line)}
+.meter svg{width:44px;height:44px;color:var(--yel);flex:none}
+.meter .bar{flex:1;height:22px;border-radius:12px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--ok);border-radius:12px}
+.meter b{font-size:22px}
+.warn{background:#ffe9a8;color:#3a2a00;border-radius:16px;padding:12px 14px;font-size:17px}
+.note{color:var(--soft);font-size:14px;margin:4px 4px 0}
+</style>
+<section id="vHome" class="home">
+  <div id="voiceWarn" class="warn hide"></div>
+  <button class="big" id="hListen" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9"/></svg>Escuchar</button>
+  <button class="big" id="hQuiz" style="background:var(--ok)"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M9 11.2V5.5a1.5 1.5 0 0 1 3 0v5l5.3 1.4a2 2 0 0 1 1.5 2.2l-.7 5.2a2 2 0 0 1-2 1.7H11a2 2 0 0 1-1.6-.8L5.2 14.6a1.4 1.4 0 0 1 2-2z"/></svg>Practicar</button>
+  <button class="big" id="hExam" style="background:#c2410c"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M19 3h-4.2a3 3 0 0 0-5.6 0H5a2 2 0 0 0-2 2v15a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2m-7 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2m-2 14-4-4 1.4-1.4 2.6 2.6 6.6-6.6L18 9z"/></svg>Examen</button>
+  <button class="meter" id="hMeter" aria-label="Lo que ya sabes"><svg viewBox="0 0 24 24"><path fill="currentColor" d="m12 17.3 6.2 3.7-1.6-7L22 9.2l-7.2-.6L12 2 9.2 8.6 2 9.2 7.4 14l-1.6 7z"/></svg><span class="bar"><i id="mBar"></i></span><b id="mNum"></b></button>
+  <p class="note">Las 300 preguntas oficiales del Manual CCSE 2027 del Instituto Cervantes. En «Escuchar» suenan sus grabaciones oficiales.</p>
+</section>
+
+<style>
+.bar1{height:14px;border-radius:8px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar1 i{display:block;height:100%;background:var(--yel)}
+.q{background:var(--card);border-radius:24px;padding:18px;border:4px solid var(--line);font-size:24px;font-weight:700;line-height:1.3}
+.q{cursor:pointer;position:relative}
+.q::after{content:'';position:absolute;right:12px;bottom:10px;width:30px;height:30px;opacity:.45;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8'/%3E%3C/svg%3E") center/contain no-repeat}
+.q{padding-right:52px}
+.q.speaking{border-color:var(--yel)}
+.opts{display:grid;gap:14px;margin-top:16px}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);border:5px solid var(--line);border-radius:24px;padding:14px;text-align:left;min-height:96px;font-size:22px;line-height:1.25}
+.opt .sh{width:62px;height:62px;flex:none}
+.opt.speaking{border-color:var(--yel)}
+.opt.sel{border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,var(--card))}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 28%,var(--card))}
+.opt.dim{opacity:.35}
+.opt.wrong{border-color:var(--ko);background:color-mix(in srgb,var(--ko) 22%,var(--card));opacity:.8}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 28%);display:flex;justify-content:center;gap:14px;z-index:6}
+.act{flex:1;max-width:220px;height:96px;border-radius:28px;display:grid;place-items:center;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.25)}
+.act svg{width:58px;height:58px}
+.act:disabled{opacity:.25;box-shadow:none}
+.act.pulse{animation:pulse 1.1s infinite}
+</style>
+<section id="vQuiz" class="hide">
+  <div class="bar1"><i id="qBar"></i></div>
+  <div class="q" id="qText"></div>
+  <div class="opts" id="opts"></div>
+</section>
+
+<style>
+#fb{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px}
+#fb .icon{width:min(70vw,260px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;color:#fff;box-shadow:0 0 0 100vmax rgba(0,0,0,.5)}
+#fb .icon svg{width:70%}
+</style>
+<div id="fb" class="hide"><div class="icon" id="fbIcon"></div></div>
+
+<style>
+.res{text-align:center;padding-top:16px}
+.res .icon{width:180px;height:180px;border-radius:50%;margin:0 auto;display:grid;place-items:center;color:#fff}
+.res .icon svg{width:120px;height:120px}
+.res .score{font-size:72px;font-weight:700;line-height:1;margin:18px 0 6px}
+.dots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:340px;margin:18px auto}
+.dots i{aspect-ratio:1;border-radius:50%}
+</style>
+<section id="vRes" class="hide res"></section>
+
+<style>
+.ans{margin-top:16px;background:color-mix(in srgb,var(--ok) 18%,var(--card));border:5px solid var(--ok);border-radius:24px;padding:16px;font-size:24px;font-weight:700;display:flex;gap:12px;align-items:center}
+.ans svg{width:54px;height:54px;flex:none;color:var(--ok)}
+.ans.speaking{border-color:var(--yel)}
+</style>
+<section id="vListen" class="hide">
+  <div class="bar1"><i id="lBar"></i></div>
+  <div class="q" id="lq"></div>
+  <div class="opts" id="lOpts"></div>
+</section>
+</main>
+<div class="dock hide" id="dock"></div>
+
+<script>
+const DATA=/*DATA*/[];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const P={
+ home:'M12 3 2 12h3v8h5v-6h4v6h5v-8h3z',
+ ok:'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
+ ko:'M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z',
+ next:'M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z',
+ prev:'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',
+ play:'M8 5v14l11-7z', pause:'M6 5h4v14H6zm8 0h4v14h-4z',
+ redo:'M12 5V1L7 6l5 5V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8',
+ ear:'M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4M14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6',
+ turtle:'M12 6c-4 0-7 3-7.6 6H3a1 1 0 0 0 0 2h1.5l-1 2.3a1 1 0 0 0 1.8.8L6.6 14h10.8l1.3 3.1a1 1 0 0 0 1.8-.8l-1-2.3H21a1.5 1.5 0 0 0 1.5-1.5V11a2 2 0 0 0-2-2h-1A8 8 0 0 0 12 6',
+ fast:'M4 18l8.5-6L4 6zm9-12v12l8.5-6z'
+};
+const svg=k=>`<svg viewBox="0 0 24 24"><path fill="currentColor" d="${P[k]}"/></svg>`;
+const badge=(c,l)=>`<rect x="0" y="0" width="24" height="24" rx="6" fill="${c}"/><text x="12" y="17.5" text-anchor="middle" font-size="17" font-weight="700" fill="#fff" font-family="Atkinson Hyperlegible,system-ui,sans-serif">${l}</text>`;
+const SH=[{c:'#2563eb',n:'a',d:badge('#2563eb','a')},{c:'#ea580c',n:'b',d:badge('#ea580c','b')},{c:'#9333ea',n:'c',d:badge('#9333ea','c')}];
+const TF=SH;
+const isTF=q=>q.o.length===2;
+const marks=q=>isTF(q)?TF:SH;
+const clean=s=>String(s).replace(/[.…]+$/,'');
+
+/* storage */
+let ST={p:{},slow:false,li:0};
+try{ST=Object.assign(ST,JSON.parse(localStorage.getItem('ccse2027')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('ccse2027',JSON.stringify(ST))}catch(e){}};
+const known=q=>ST.p[q.id]&&ST.p[q.id].last===1;
+
+/* voice */
+const synth=window.speechSynthesis;let voice=null,run=0;
+function pickVoice(){
+ if(!synth)return;const all=synth.getVoices(),vs=all.filter(v=>/^es/i.test(v.lang));
+ const r=v=>(/es[-_]ES/i.test(v.lang)?4:0)+(/google|natural|neural|premium|enhanced|monica|mónica|jorge|helena|lucia|lucía/i.test(v.name)?2:0)+(v.localService?1:0);
+ vs.sort((a,b)=>r(b)-r(a));voice=vs[0]||null;
+ const w=$('#voiceWarn');
+ if(!voice&&all.length){w.textContent='Este teléfono no tiene voz en español. Ajustes → «Texto a voz» → descargar Español (España).';w.classList.remove('hide')}else w.classList.add('hide');
+}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+const tidy=t=>String(t).replace(/…|\.\.\./g,'... ').replace(/\s+/g,' ').trim();
+const mark=(el,on)=>el&&el.classList.toggle('speaking',on);
+function say1(text,el){return new Promise(res=>{
+ if(!synth){res();return}
+ const u=new SpeechSynthesisUtterance(tidy(text));u.lang=voice?voice.lang:'es-ES';if(voice)u.voice=voice;u.rate=ST.slow?.7:.92;
+ let done=false;const fin=()=>{if(done)return;done=true;clearInterval(k);mark(el,false);res()};
+ u.onend=fin;u.onerror=fin;mark(el,true);synth.speak(u);
+ const k=setInterval(()=>{if(!synth.speaking)fin();else{synth.pause();synth.resume()}},6000);
+})}
+const player=new Audio();
+function playFile(src,el){return new Promise(res=>{
+ let done=false;const fin=()=>{if(done)return;done=true;mark(el,false);res()};
+ player.onended=fin;player.onerror=fin;player.src=src;player.playbackRate=ST.slow?.85:1;mark(el,true);
+ player.play().catch(fin);
+})}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function talk(parts){
+ const id=++run;quiet();await wait(50);
+ for(const [t,el] of parts){if(id!==run)return false;
+  if(typeof t==='number')await wait(t);else if(t.startsWith('file:'))await playFile(t.slice(5),el);else await say1(t,el)}
+ return id===run;
+}
+function quiet(){if(synth)synth.cancel();try{player.pause()}catch(e){}document.querySelectorAll('.speaking').forEach(e=>e.classList.remove('speaking'))}
+function stop(){run++;quiet()}
+
+let AC;function tone(good){
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
+  (good?[523,659,784]:[330,247]).forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+i*.13;
+   o.type=good?'triangle':'square';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.15,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+.32)})}catch(e){}
+ try{navigator.vibrate&&navigator.vibrate(good?60:[100,60,100])}catch(e){}
+}
+
+/* views */
+function show(v){['vHome','vQuiz','vRes','vListen'].forEach(x=>$('#'+x).classList.toggle('hide',x!==v));$('#bHome').style.visibility=v==='vHome'?'hidden':'visible';$('#fb').classList.add('hide');scrollTo(0,0)}
+function dock(html){const d=$('#dock');d.innerHTML=html;d.classList.toggle('hide',!html)}
+$('#bHome').innerHTML=svg('home');$('#bHome').onclick=home;
+function speedIcon(){$('#bSpeed').innerHTML=svg(ST.slow?'turtle':'fast');$('#bSpeed').classList.toggle('on',ST.slow)}
+$('#bSpeed').onclick=()=>{ST.slow=!ST.slow;save();speedIcon();talk([[ST.slow?'Voz más lenta.':'Voz normal.']])};speedIcon();
+
+/* home */
+const nKnown=()=>DATA.filter(known).length;
+function home(){
+ stop();dock('');show('vHome');
+ const k=nKnown();$('#mBar').style.width=(100*k/DATA.length)+'%';$('#mNum').textContent=k+' / '+DATA.length;
+}
+function homeTalk(){
+ talk([['Hola.'],[200],['Botón azul: escuchar.',$('#hListen')],[150],['Botón verde: practicar.',$('#hQuiz')],[150],['Botón naranja: examen.',$('#hExam')],[150],['Ya sabes '+nKnown()+' preguntas de '+DATA.length+'.',$('#hMeter')],[150],['Si tocas una pregunta, se repite.']]);
+}
+$('#hMeter').onclick=()=>talk([['Ya sabes '+nKnown()+' preguntas de '+DATA.length+'.',$('#hMeter')]]);
+$('#hListen').onclick=listen;$('#hQuiz').onclick=practice;$('#hExam').onclick=exam;
+
+/* quiz */
+let Q=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function practice(){
+ // first the ones you got wrong, then new ones, then the rest
+ const score=q=>{const p=ST.p[q.id];return !p?1:p.last===0?0:2+Math.min(p.ok,5)};
+ const list=shuffle(DATA).sort((a,b)=>score(a)-score(b)).slice(0,10);
+ Q={list,i:0,res:[],exam:false};show('vQuiz');ask();
+}
+function exam(){
+ const n={1:10,2:3,3:2,4:3,5:7};let l=[];for(const t in n)l=l.concat(shuffle(DATA.filter(q=>q.t==t)).slice(0,n[t]));
+ Q={list:l,i:0,res:[],exam:true};show('vQuiz');ask(['Examen. 25 preguntas. Para aprobar, 15 buenas.']);
+}
+function optSay(q,j){return 'Letra '+SH[j].n+'. '+q.o[j]}
+function ask(pre){
+ const q=Q.list[Q.i];Q.pick=-1;
+ $('#qBar').style.width=(100*Q.i/Q.list.length)+'%';
+ $('#qText').textContent=q.q;
+ const m=marks(q);
+ $('#opts').innerHTML=q.o.map((o,j)=>`<button class="opt" style="--c:${m[j].c}"><svg class="sh" viewBox="0 0 24 24">${m[j].d}</svg><span></span></button>`).join('');
+ $('#opts').querySelectorAll('.opt').forEach((b,j)=>{b.querySelector('span').textContent=q.o[j];b.onclick=()=>pick(j)});
+ dock(`<button class="act" id="dRep" style="background:#57534e" aria-label="Repetir">${svg('ear')}</button><button class="act" id="dOk" style="background:var(--ok)" disabled aria-label="Responder">${svg('ok')}</button>`);
+ $('#dRep').onclick=()=>readQ();$('#qText').onclick=()=>readQ();$('#dOk').onclick=check;
+ readQ(pre);
+}
+function readQ(pre){
+ const q=Q.list[Q.i],els=$('#opts').children,parts=[];
+ if(pre)parts.push([pre[0]],[300]);
+ parts.push([q.q,$('#qText')],[400]);
+ if(isTF(q))parts.push(['¿Verdadero o falso?'],[200]);
+ q.o.forEach((o,j)=>parts.push([optSay(q,j),els[j]],[300]));
+ talk(parts);
+}
+function pick(j){
+ const q=Q.list[Q.i];
+ if(Q.pick===j){check();return} // second tap on the same answer = answer
+ Q.pick=j;[...$('#opts').children].forEach((b,k)=>b.classList.toggle('sel',k===j));
+ const ok=$('#dOk');ok.disabled=false;ok.classList.add('pulse');
+ talk([[optSay(q,j),$('#opts').children[j]],[150],['¿Es tu respuesta? Toca el botón verde.']]);
+}
+async function check(){
+ if(Q.pick<0)return;
+ const q=Q.list[Q.i],good=Q.pick===q.a,els=$('#opts').children;
+ Q.res[Q.i]=good?1:0;
+ const p=ST.p[q.id]||{ok:0,ko:0};good?p.ok++:p.ko++;p.last=good?1:0;ST.p[q.id]=p;save();
+ dock('');tone(good);
+ els[q.a].classList.add('right');if(!good)els[Q.pick].classList.add('wrong');
+ $('#fbIcon').style.background=good?'var(--ok)':'var(--ko)';$('#fbIcon').innerHTML=svg(good?'ok':'ko');$('#fb').classList.remove('hide');
+ const id=run+1;
+ const fin=await talk(good?[['¡Muy bien!'],[500]]:[['No.'],[300],['La buena es:'],[optSay(q,q.a),els[q.a]],[1200]]);
+ if(fin&&id===run)next();
+ else{dock(`<button class="act" style="background:var(--blue)" id="dNext" aria-label="Siguiente">${svg('next')}</button>`);$('#dNext').onclick=next}
+}
+$('#fb').onclick=()=>$('#fb').classList.add('hide');
+function next(){$('#fb').classList.add('hide');Q.i++;if(Q.i>=Q.list.length)results();else ask()}
+function results(){
+ const n=Q.res.filter(x=>x).length,tot=Q.list.length,pass=Q.exam?n>=15:n>=tot*.6;
+ show('vRes');tone(pass);
+ $('#vRes').innerHTML=`<div class="icon" style="background:${pass?'var(--ok)':'var(--ko)'}">${svg(pass?'ok':'ko')}</div><div class="score">${n} / ${tot}</div><div class="dots">${Q.res.map(r=>`<i style="background:${r?'var(--ok)':'var(--ko)'}"></i>`).join('')}</div>`;
+ dock(`<button class="act" style="background:#57534e" id="rHome" aria-label="Inicio">${svg('home')}</button><button class="act" style="background:var(--blue)" id="rAgain" aria-label="Otra vez">${svg('redo')}</button>`);
+ $('#rHome').onclick=home;$('#rAgain').onclick=Q.exam?exam:practice;
+ let m=n+' buenas, de '+tot+'.';
+ if(Q.exam)m+=pass?' ¡Aprobado! ¡Enhorabuena!':' Necesitas 15. Sigue practicando. Lo vas a conseguir.';
+ else m+=pass?' ¡Muy bien!':' Sigue practicando.';
+ talk([[m],[300],['Casa: volver. Flecha azul: otra vez.']]);
+}
+
+/* listen: official recording, then the right answer */
+let L=null;
+function listen(){
+ L={play:true};show('vListen');
+ dock(`<button class="act" style="background:#57534e" id="lPrev" aria-label="Anterior">${svg('prev')}</button><button class="act" style="background:var(--blue)" id="lPlay" aria-label="Pausa"></button><button class="act" style="background:#57534e" id="lNext" aria-label="Siguiente">${svg('next')}</button>`);
+ $('#lPrev').onclick=()=>{ST.li=(ST.li-1+DATA.length)%DATA.length;L.play=true;lgo()};
+ $('#lNext').onclick=()=>{ST.li=(ST.li+1)%DATA.length;L.play=true;lgo()};
+ $('#lPlay').onclick=()=>{L.play=!L.play;if(L.play)lgo();else{stop();picon()}};
+ $('#lq').onclick=()=>{L.play=true;lgo()};
+ lgo();
+}
+function picon(){$('#lPlay').innerHTML=svg(L.play?'pause':'play')}
+async function lgo(){
+ save();picon();const q=DATA[ST.li%DATA.length],m=marks(q);
+ $('#lBar').style.width=(100*(ST.li+1)/DATA.length)+'%';
+ $('#lq').textContent=q.q;
+ $('#lOpts').innerHTML=q.o.map((o,j)=>`<div class="opt" style="--c:${m[j].c}"><svg class="sh" viewBox="0 0 24 24">${m[j].d}</svg><span></span></div>`).join('');
+ const els=$('#lOpts').children;[...els].forEach((b,j)=>b.querySelector('span').textContent=q.o[j]);
+ const ans='La buena es la '+SH[q.a].n+'. '+q.o[q.a];
+ const id=run+1;
+ let ok=await talk([['file:audio/'+q.id+'.mp3',$('#lq')],[500]]);
+ if(!ok||id!==run)return;
+ [...els].forEach((b,j)=>b.classList.add(j===q.a?'right':'dim'));
+ ok=await talk([[ans,els[q.a]],[400],[ans,els[q.a]],[1500]]);
+ if(ok&&L.play&&!$('#vListen').classList.contains('hide')){ST.li=(ST.li+1)%DATA.length;lgo()}
+}
+
+/* start */
+$('#go').onclick=()=>{
+ if(synth){const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+ try{player.muted=true;player.src='audio/1001.mp3';player.play().then(()=>{player.pause();player.muted=false}).catch(()=>{player.muted=false})}catch(e){}
+ $('#start').remove();pickVoice();home();setTimeout(homeTalk,300);
+};
+home();
+}
+</script>
+</body>
+</html>
